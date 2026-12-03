@@ -1,0 +1,9 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; }
+form { display: grid; gap: 0.5rem; max-width: 420px; margin-bottom: 1rem; }
+label { display: grid; gap: 0.25rem; }
+input, textarea, button { padding: 0.5rem; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: inherit; font: inherit; }
+button { cursor: pointer; background: #238636; border-color: #238636; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.card { border: 1px solid #30363d; border-radius: 10px; padding: 0.75rem 1rem; margin: 0.75rem 0; background: #161b22; }
+.price { font-weight: 600; }
+.full, .error { color: #f85149; }

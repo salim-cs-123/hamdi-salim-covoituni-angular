@@ -1,0 +1,23 @@
+<nav class="nav">
+  <a routerLink="/trips" class="brand">CovoitUni</a>
+  <a routerLink="/trips">Trajets</a>
+  @if (auth.isLoggedIn()) {
+    <a routerLink="/trips/new">Publier un trajet</a>
+    <span class="spacer"></span>
+    <span>{{ auth.user()?.firstName }}</span>
+    <button type="button" (click)="auth.logout()">Déconnexion</button>
+  } @else {
+    <span class="spacer"></span>
+    <a routerLink="/login">Connexion</a>
+  }
+</nav>
+
+<main>
+  <router-outlet />
+</main>
+
+<div class="toasts">
+  @for (m of toast.messages(); track m.id) {
+    <div class="toast">{{ m.text }}</div>
+  }
+</div>
