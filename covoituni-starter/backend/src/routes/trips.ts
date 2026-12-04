@@ -1,13 +1,15 @@
 import { Router } from 'express';
-import { HttpError, asyncHandler, parseId } from '../errors';
+import { asyncHandler, parseId } from '../errors';
 import { authenticate } from '../middleware/auth';
 import { bookingsOfTrip } from '../services/bookingService';
 import {
-  cancelTrip, createTrip, deleteTrip, getTripOrThrow, myTrips, assertOwner,
+  cancelTrip, confirmedSeats, createTrip, deleteTrip, getTripOrThrow, myTrips, assertOwner,
   searchTrips, tripInputSchema, tripQuerySchema, updateTrip, withAvailability,
 } from '../services/tripService';
 
 const router = Router();
+const addAvailability = async (trip: Awaited<ReturnType<typeof getTripOrThrow>>) =>
+  withAvailability(trip, await confirmedSeats(trip.id));
 
 /**
  * @openapi
@@ -38,9 +40,12 @@ const router = Router();
  *                 pageSize: { type: integer }
  *       400: { $ref: '#/components/responses/BadRequest' }
  */
-router.get('/', (req, res) => {
-  res.json(searchTrips(tripQuerySchema.parse(req.query)));
-});
+router.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    res.json(await searchTrips(tripQuerySchema.parse(req.query)));
+  }),
+);
 
 /**
  * @openapi
@@ -58,9 +63,13 @@ router.get('/', (req, res) => {
  *             schema: { type: array, items: { $ref: '#/components/schemas/Trip' } }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  */
-router.get('/mine', authenticate, (req, res) => {
-  res.json(myTrips(req.auth!.id));
-});
+router.get(
+  '/mine',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    res.json(await myTrips(req.auth!.id));
+  }),
+);
 
 /**
  * @openapi
@@ -80,9 +89,12 @@ router.get('/mine', authenticate, (req, res) => {
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.get('/:id', (req, res) => {
-  res.json(withAvailability(getTripOrThrow(parseId(req.params.id))));
-});
+router.get(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    res.json(await addAvailability(await getTripOrThrow(parseId(req.params.id))));
+  }),
+);
 
 /**
  * @openapi
@@ -106,10 +118,14 @@ router.get('/:id', (req, res) => {
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  */
-router.post('/', authenticate, (req, res) => {
-  const trip = createTrip(req.auth!.id, tripInputSchema.parse(req.body));
-  res.status(201).json(withAvailability(trip));
-});
+router.post(
+  '/',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    const trip = await createTrip(req.auth!.id, tripInputSchema.parse(req.body));
+    res.status(201).json(await addAvailability(trip));
+  }),
+);
 
 /**
  * @openapi
@@ -138,10 +154,14 @@ router.post('/', authenticate, (req, res) => {
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.put('/:id', authenticate, (req, res) => {
-  const trip = updateTrip(parseId(req.params.id), req.auth!, tripInputSchema.parse(req.body));
-  res.json(withAvailability(trip));
-});
+router.put(
+  '/:id',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    const trip = await updateTrip(parseId(req.params.id), req.auth!, tripInputSchema.parse(req.body));
+    res.json(await addAvailability(trip));
+  }),
+);
 
 /**
  * @openapi
@@ -163,9 +183,14 @@ router.put('/:id', authenticate, (req, res) => {
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.post('/:id/cancel', authenticate, (req, res) => {
-  res.json(withAvailability(cancelTrip(parseId(req.params.id), req.auth!)));
-});
+router.post(
+  '/:id/cancel',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    const trip = await cancelTrip(parseId(req.params.id), req.auth!);
+    res.json(await addAvailability(trip));
+  }),
+);
 
 /**
  * @openapi
@@ -184,10 +209,14 @@ router.post('/:id/cancel', authenticate, (req, res) => {
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.delete('/:id', authenticate, (req, res) => {
-  deleteTrip(parseId(req.params.id), req.auth!);
-  res.status(204).send();
-});
+router.delete(
+  '/:id',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    await deleteTrip(parseId(req.params.id), req.auth!);
+    res.status(204).send();
+  }),
+);
 
 /**
  * @openapi
@@ -212,10 +241,10 @@ router.delete('/:id', authenticate, (req, res) => {
 router.get(
   '/:id/bookings',
   authenticate,
-  asyncHandler((req, res) => {
-    const trip = getTripOrThrow(parseId(req.params.id));
+  asyncHandler(async (req, res) => {
+    const trip = await getTripOrThrow(parseId(req.params.id));
     assertOwner(trip, req.auth!);
-    res.json(bookingsOfTrip(trip.id));
+    res.json(await bookingsOfTrip(trip.id));
   }),
 );
 

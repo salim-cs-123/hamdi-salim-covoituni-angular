@@ -13,10 +13,12 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('shows the login link when logged out', () => {
+  it('shows the login and signup links when logged out', () => {
     localStorage.clear();
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Connexion');
+    const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a'));
+    expect(links.some((link) => link.textContent?.includes('Connexion'))).toBe(true);
+    expect(links.some((link) => link.getAttribute('href') === '/register')).toBe(true);
   });
 });

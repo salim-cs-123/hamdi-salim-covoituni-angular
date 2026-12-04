@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { db } from '../db';
-import { HttpError } from '../errors';
+import { prisma } from '../db';
+import { asyncHandler, HttpError } from '../errors';
 import { Role } from '../types';
 
 export const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-only-secret-change-me';
@@ -21,19 +21,22 @@ declare global {
 }
 
 // Reads "Authorization: Bearer <jwt>", checks it, and sets req.auth.
-export function authenticate(req: Request, _res: Response, next: NextFunction): void {
+export const authenticate = asyncHandler(async (req: Request, _res: Response, next: NextFunction) => {
   const header = req.headers.authorization;
   if (!header?.startsWith('Bearer ')) throw new HttpError(401, 'Missing or invalid token');
+  let userId: number;
   try {
-    const payload = jwt.verify(header.slice(7), JWT_SECRET) as { id: number };
-    const user = db.users.find((u) => u.id === payload.id);
-    if (!user || !user.isActive) throw new Error('inactive');
-    req.auth = { id: user.id, role: user.role }; // role is read from the "database", not trusted from the token
-    next();
+    const payload = jwt.verify(header.slice(7), JWT_SECRET);
+    if (typeof payload === 'string' || typeof payload.id !== 'number') throw new Error('Invalid JWT payload');
+    userId = payload.id;
   } catch {
     throw new HttpError(401, 'Missing or invalid token');
   }
-}
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || !user.isActive) throw new HttpError(401, 'Missing or invalid token');
+  req.auth = { id: user.id, role: user.role };
+  next();
+});
 
 export const requireRole =
   (role: Role) =>

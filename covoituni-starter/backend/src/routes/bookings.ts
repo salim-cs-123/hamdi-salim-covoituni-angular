@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { parseId } from '../errors';
+import { asyncHandler, parseId } from '../errors';
 import { authenticate } from '../middleware/auth';
 import {
   bookingInputSchema, bookingStatusSchema, changeStatus, deleteBooking,
@@ -25,9 +25,12 @@ router.use(authenticate); // every booking route requires a logged-in user
  *             schema: { type: array, items: { $ref: '#/components/schemas/Booking' } }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  */
-router.get('/', (req, res) => {
-  res.json(myBookings(req.auth!.id));
-});
+router.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    res.json(await myBookings(req.auth!.id));
+  }),
+);
 
 /**
  * @openapi
@@ -55,10 +58,13 @@ router.get('/', (req, res) => {
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.post('/', (req, res) => {
-  const booking = requestSeats(req.auth!.id, bookingInputSchema.parse(req.body));
-  res.status(201).json(booking);
-});
+router.post(
+  '/',
+  asyncHandler(async (req, res) => {
+    const booking = await requestSeats(req.auth!.id, bookingInputSchema.parse(req.body));
+    res.status(201).json(booking);
+  }),
+);
 
 /**
  * @openapi
@@ -89,10 +95,13 @@ router.post('/', (req, res) => {
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.patch('/:id/status', (req, res) => {
-  const { status } = bookingStatusSchema.parse(req.body);
-  res.json(changeStatus(parseId(req.params.id), req.auth!, status));
-});
+router.patch(
+  '/:id/status',
+  asyncHandler(async (req, res) => {
+    const { status } = bookingStatusSchema.parse(req.body);
+    res.json(await changeStatus(parseId(req.params.id), req.auth!, status));
+  }),
+);
 
 /**
  * @openapi
@@ -111,9 +120,12 @@ router.patch('/:id/status', (req, res) => {
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.delete('/:id', (req, res) => {
-  deleteBooking(parseId(req.params.id), req.auth!);
-  res.status(204).send();
-});
+router.delete(
+  '/:id',
+  asyncHandler(async (req, res) => {
+    await deleteBooking(parseId(req.params.id), req.auth!);
+    res.status(204).send();
+  }),
+);
 
 export default router;

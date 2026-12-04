@@ -23,3 +23,13 @@ export const phoneNumber: ValidatorFn = (control: AbstractControl): ValidationEr
 // Group validator (cross-field): "password" and "confirm" must match.
 export const passwordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
   group.get('password')?.value === group.get('confirm')?.value ? null : { passwordsMismatch: true };
+
+export const trimmedLength =
+  (min: number, max: number): ValidatorFn =>
+  (control: AbstractControl): ValidationErrors | null => {
+    const length = typeof control.value === 'string' ? control.value.trim().length : 0;
+    if (length === 0) return { required: true };
+    if (length < min) return { minlength: { requiredLength: min, actualLength: length } };
+    if (length > max) return { maxlength: { requiredLength: max, actualLength: length } };
+    return null;
+  };

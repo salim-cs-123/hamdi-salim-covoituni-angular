@@ -1,10 +1,17 @@
 import { app } from './app';
-import { seed } from './db';
-
-seed(); // demo data (in-memory). Replaced by the Prisma seed later.
+import { prisma } from './db';
 
 const port = Number(process.env.PORT ?? 5000);
-app.listen(port, () => {
-  console.log(`API:     http://localhost:${port}/api`);
-  console.log(`Swagger: http://localhost:${port}/swagger`);
-});
+
+prisma
+  .$connect()
+  .then(() => {
+    app.listen(port, () => {
+      console.log(`API:     http://localhost:${port}/api`);
+      console.log(`Swagger: http://localhost:${port}/swagger`);
+    });
+  })
+  .catch((error: unknown) => {
+    console.error('Unable to connect to the database:', error);
+    process.exitCode = 1;
+  });

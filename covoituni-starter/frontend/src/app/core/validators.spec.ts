@@ -1,5 +1,5 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import { futureDate, originNotEqualDestination, passwordsMatch, phoneNumber } from './validators';
+import { futureDate, originNotEqualDestination, passwordsMatch, phoneNumber, trimmedLength } from './validators';
 
 describe('validators', () => {
   it('futureDate rejects a departure less than 60 minutes away', () => {
@@ -29,5 +29,12 @@ describe('validators', () => {
     const ko = new FormGroup({ password: new FormControl('a'), confirm: new FormControl('b') });
     expect(passwordsMatch(ok)).toBeNull();
     expect(passwordsMatch(ko)).toEqual({ passwordsMismatch: true });
+  });
+
+  it('trimmedLength enforces the name length after trimming', () => {
+    const validate = trimmedLength(2, 50);
+    expect(validate(new FormControl('  '))).toEqual({ required: true });
+    expect(validate(new FormControl(' a '))).toEqual({ minlength: { requiredLength: 2, actualLength: 1 } });
+    expect(validate(new FormControl(' Al '))).toBeNull();
   });
 });

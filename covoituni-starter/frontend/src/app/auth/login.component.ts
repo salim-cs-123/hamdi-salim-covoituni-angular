@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <h1>Connexion</h1>
     <form [formGroup]="form" (ngSubmit)="submit()">
@@ -13,6 +13,7 @@ import { AuthService } from '../core/auth.service';
       <label>Mot de passe <input type="password" formControlName="password" /></label>
       <button type="submit" [disabled]="form.invalid">Se connecter</button>
     </form>
+    <p>Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
   `,
 })
 export class LoginComponent {
