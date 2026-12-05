@@ -345,4 +345,3 @@ Pistes d'évolution : entité `Place` (liste de lieux gérée par l'administrate
 - [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc) et [swagger-ui-express](https://github.com/scottie1984/swagger-ui-express) : documentation OpenAPI
 - [zod](https://zod.dev), [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken)
 - [Docker](https://docs.docker.com), [Nginx](https://nginx.org)
-- Assistant IA (Claude, Anthropic) : aide à la conception, à l'explication des concepts et à la génération de squelettes de code. `<À adapter à votre usage réel.>`
