@@ -9,7 +9,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 > Projet individuel du module **Développement Angular** : application Angular connectée à une API REST documentée avec Swagger UI, déployée dans des conteneurs Docker.
-> **Auteur :** `<NOM Prénom>` · **Enseignant :** `<nom de l'enseignant>`
+> **Auteur :** `Hamdi Salim` ·
 
 ---
 
